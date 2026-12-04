@@ -31,7 +31,6 @@
         margin-left: auto;
         margin-right: auto;
         box-shadow: #fff 4px 4px 0 0, #000 4px 4px 0 1px;
-        text-shadow: -3px 0 black, 0 3px black, 3px 0 black, 0 -3px black;
     }
     @keyframes bosch{
         0%{
@@ -42,25 +41,21 @@
         }
     }
     .hud-container {
-        background: rgba(0, 5, 10, 0.85); /* Deep space-black tint */
-        border: 2px solid #00F0FF;        /* Electric Cyan outline */
-        border-left: 12px solid #00F0FF;   /* Thick accent stripe on the left */
-        border-radius: 4px;                /* Sharp aerospace edges */
+        background: rgba(0, 5, 10, 0.85);
+        border: 2px solid #00F0FF;
+        border-left: 12px solid #00F0FF;
+        border-radius: 4px;
         padding: 30px;
         max-width: 600px;
         margin: 40px auto;
         position: relative;
-        box-shadow: 0 0 25px rgba(0, 240, 255, 0.15); /* Soft outer glow */
-        
-        /* This creates the cool diagonal notch clip in the bottom-right corner */
+        box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
         clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
     }
-
-    /* Decorative HUD Version Tag in top right corner */
+    
     .hud-container::before {
-        content: "v001.iss-tracking";
         position: absolute;
-        top: 8px;
+        top: 0px;
         right: 12px;
         font-family: monospace;
         font-size: 0.65rem;
@@ -75,7 +70,7 @@
         text-transform: uppercase;
         letter-spacing: 1px;
         border-bottom: 1px solid rgba(0, 240, 255, 0.3); /* Subtle separator line */
-        padding-bottom: 12px;
+        padding-bottom: 5px;
     }
 
     p {
@@ -93,23 +88,83 @@
         border: 1px solid rgba(255, 184, 0, 0.2);
     }
     .image-credits {
-        margin-top: 40px; /* Adjust this value to push it down as much as you want */
-        font-size: 0.70rem; /* Makes the text slightly smaller/subtle */
-        color: #f8f7f7; /* Soft gray so it doesn't distract from your main text */
+        margin-top: 40px;
+        font-size: 0.70rem;
+        color: #f8f7f7;
         text-shadow:
             0 1px 3px rgba(0, 0, 0, 0.9),
             0 0 15px rgba(0, 0, 0, 0.6);
     }
     .image-credits a {
-        color: #00F0FF; /* Electric Cyan (or use your chosen text color) */
+        color: #00F0FF;
         text-decoration: none;
         font-weight: bold;
         border-bottom: 1px dashed rgba(0, 240, 255, 0.4);
         transition: all 0.2s ease;
     }
     .image-credits a:hover {
-        color: #FFB800; /* Turns Cyber Amber on hover */
+        color: #FFB800;
         border-bottom: 1px solid #FFB800;
+    }
+    .nasa-download-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 9999;
+
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+
+        width: 50px;
+        height: 50px;
+
+        border: none;
+        border-radius: 50px;
+
+        background-color: #212121;
+        color: white;
+
+        cursor: pointer;
+        overflow: hidden;
+
+        transition: width 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .nasa-download-btn .sign {
+        min-width: 50px;
+        height: 50px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        transition: all 0.3s ease;
+    }
+
+    .nasa-download-btn .text {
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0;
+
+        transition: opacity 0.2s ease;
+    }
+
+    .nasa-download-btn:hover {
+        width: 145px;
+        border-radius: 50px;
+    }
+
+    .nasa-download-btn:hover .text {
+        opacity: 1;
+    }
+    @media (max-width: 600px) {
+        .nasa-download-btn {
+            bottom: 15px;
+            right: 15px;
+        }
     }
 </style>
     <br>
@@ -123,19 +178,19 @@
         <span id="cli"></span>
     </div>
     <footer class="image-credits">
-        Satellite imagery provided by <a href="https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi" target="_blank" rel="noopener noreferrer">NASA GIBS</a> 
+        Satellite imagery provided by <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener noreferrer">NASA GIBS</a> 
         (Global Imagery Browse Services), displaying a true-color view of the Earth's surface surrounding the ISS current location. 
         Imagery is sourced from the MODIS Terra satellite, using data from two days prior.
     </footer>
     </div>
     <script>
         const api_url = 'https://api.wheretheiss.at/v1/satellites/25544';
-
         async function getISS() {
             try {
                 const response = await fetch(api_url, {
                     method: 'GET',
-                    headers: { 'Accept': 'application/json' }
+                    headers: { 'Accept': 'application/json' },
+                    signal: AbortSignal.timeout(10000)
                 });
                 const data = await response.json();
                 const { latitude, longitude } = data;
@@ -184,7 +239,7 @@
                 SERVICE: "WMS",
                 VERSION: "1.1.1",
                 REQUEST: "GetMap",
-                LAYERS: "MODIS_Terra_CorrectedReflectance_TrueColor",
+                LAYERS: "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
                 STYLES: "",
                 SRS: "EPSG:4326",
                 BBOX: `${longitude-lonSize},${latitude-latSize},${longitude+lonSize},${latitude+latSize}`,
@@ -200,6 +255,32 @@
             document.getElementById("bigbang").style.backgroundPosition = "center";
             document.getElementById("bigbang").style.backgroundRepeat = "no-repeat";
             console.log("NASA GIBS Image URL:", imageURL);
+            const downloadButton = document.getElementById("downloadNASA");
+            downloadButton.onclick = async function() {
+                try {
+                    const response = await fetch(imageURL);
+
+                    if (!response.ok) {
+                        throw new Error("Failed to retrieve NASA image");
+                    }
+
+                    const blob = await response.blob();
+
+                    const filename = `nasa_${latitude}_${longitude}_${date}.jpg`;
+                    const downloadURL = URL.createObjectURL(blob);
+
+                    const link = document.createElement("a");
+                    link.href = downloadURL;
+                    link.download = filename;
+                    link.click();
+
+                    URL.revokeObjectURL(downloadURL);
+
+                } catch (error) {
+                    console.error("Image download failed:", error);
+                    alert("Unable to download NASA image. Check the browser console.");
+                }
+            };
         }
         async function getCondition(city) {
             try {
@@ -217,6 +298,20 @@
             }
         }
         getISS();
-    </script>        
+    </script>
+<button id="downloadNASA" class="nasa-download-btn" type="button">
+    <div class="sign">
+        <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            height="20"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <path d="M5 20h14v-2H5v2zm7-18v11l4-4 1.4 1.4L12 18l-5.4-5.6L8 11l4 4V2z"/>
+        </svg>
+    </div>
+    <div class="text">Download</div>
+</button>
 </body>
 </html>
