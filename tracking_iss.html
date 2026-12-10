@@ -194,7 +194,8 @@
                 });
                 const data = await response.json();
                 const { latitude, longitude } = data;
-                
+                let weather = "unknown";
+                let temperature = "N/A";
                 document.getElementById('lat').textContent = latitude;
                 document.getElementById('lon').textContent = longitude;
 
@@ -219,9 +220,33 @@
                 } else {
                     document.getElementById('loc').textContent = "The International Space Station is currently near " + geoData.locality + ", " + geoData.countryName;
                     const city = geoData.locality;
-                    const { description, temperature } = await getCondition(city);
-                    document.getElementById('cli').textContent = `Weather condition: ${city} is ${temperature} ${description}`;
+                    const condition = await getCondition(city);
+
+                    weather = condition.description;
+                    temperature = condition.temperature;
+
+                    document.getElementById('cli').textContent = `Weather condition: ${city} is ${temperature} ${weather}`;
                 }
+                    const saveResponse = await fetch(
+                        'http://127.0.0.1:5000/save_iss_observation',
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            latitude: latitude,
+                            longitude: longitude,
+                            location: document.getElementById('loc').textContent,
+                            weather: weather,
+                            temperature: temperature
+                        })
+                    }
+                );
+                if (!saveResponse.ok) {
+                    throw new Error("Failed to save ISS observation");
+                }
+                console.log("ISS observation saved and synchronized:", await saveResponse.json());
             } catch (error) {
                 console.error("Error fetching ISS location data:", error);
             }
