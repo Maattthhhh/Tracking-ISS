@@ -161,9 +161,60 @@
         opacity: 1;
     }
     @media (max-width: 600px) {
+        body {
+            padding: 12px;
+            overflow-x: hidden;
+        }
+
+        #bach {
+            width: min(45vw, 160px) !important;
+            height: auto !important;
+            max-width: 100%;
+        }
+
+        .hud-container {
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+            margin: 20px auto;
+            padding: 18px 14px;
+            border-left-width: 6px;
+        }
+
+        h1 {
+            font-size: clamp(1.25rem, 6vw, 1.8rem);
+            letter-spacing: 0.5px;
+        }
+
+        #issinfo {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px 9px;
+            font-size: clamp(0.68rem, 3vw, 0.8rem);
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .image-credits {
+            margin-top: 24px;
+            font-size: 0.68rem;
+            overflow-wrap: anywhere;
+        }
+
         .nasa-download-btn {
             bottom: 15px;
             right: 15px;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .hud-container {
+            padding: 14px 10px;
+        }
+
+        #issinfo {
+            font-size: 0.65rem;
         }
     }
 </style>
