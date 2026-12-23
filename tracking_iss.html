@@ -33,14 +33,16 @@
             display: inline-block;
             width: 200px;
             height: 200px;
-            max-width: 45vw;
-            object-fit: contain;
-            margin: 8px auto 0;
-            box-shadow: none;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: #fff 4px 4px 0 0, #000 4px 4px 0 1px;
         }
 
         #bach:hover {
-            animation: bosch 3s linear infinite;
+            animation-name: bosch;
+            animation-duration: 3s;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
             filter: brightness(100%);
         }
 
@@ -50,13 +52,16 @@
         }
 
         .wikicontent {
-            width: 100%;
-            max-width: 660px;
-            height: 400px;
-            margin: 28px auto 80px;
-            perspective: 1200px;
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 360px;
+            min-height: 360px;
+            perspective: 1000px;
+            z-index: 10;
             cursor: pointer;
-            outline: none;
         }
 
         .wikicontent:focus-visible {
@@ -79,17 +84,20 @@
         .wikicontent-front,
         .wikicontent-back {
             position: absolute;
-            inset: 0;
             width: 100%;
             height: 100%;
-            overflow: hidden;
+            box-sizing: border-box;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
-            background: rgba(0, 5, 10, 0.90);
+            background: rgba(0, 5, 10, 0.95);
             border: 2px solid #00F0FF;
             border-left: 12px solid #00F0FF;
             border-radius: 4px;
-            padding: 24px;
+            padding: 30px;
+            color: #FFB800;
+            font-family: monospace;
+            font-size: 15px;
+            letter-spacing: 2px;
             box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
             clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
         }
@@ -104,8 +112,8 @@
             transform: rotateY(180deg);
             display: flex;
             flex-direction: column;
-            text-align: left;
-            padding: 24px 28px;
+            overflow: hidden;
+            padding: 20px;
         }
 
         h1 {
@@ -121,16 +129,17 @@
 
         #issinfo {
             font-family: monospace;
-            font-size: 0.85rem;
             line-height: 1.7;
             color: #FFB800;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
             background: rgba(0, 0, 0, 0.4);
-            padding: 15px;
             border-radius: 6px;
             border: 1px solid rgba(255, 184, 0, 0.2);
             overflow-wrap: anywhere;
-            text-align: left;
+            text-align: center;
+            padding: 10px 12px;
+            line-height: 1.45;
+            font-size: 0.78rem;
         }
 
         .image-credits {
@@ -231,14 +240,14 @@
 
         .nasa-download-btn {
             position: fixed;
-            bottom: 22px;
-            right: 22px;
+            bottom: 25px;
+            right: 25px;
             z-index: 9999;
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            width: 52px;
-            height: 52px;
+            width: 50px;
+            height: 50px;
             padding: 0;
             border: none;
             border-radius: 50px;
@@ -251,8 +260,8 @@
         }
 
         .nasa-download-btn .sign {
-            min-width: 52px;
-            height: 52px;
+            min-width: 50px;
+            height: 50px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -276,6 +285,7 @@
             opacity: 1;
         }
 
+        /* Mobile layout */
         @media (max-width: 600px) {
             body {
                 padding: 12px;
@@ -288,19 +298,40 @@
             }
 
             .wikicontent {
-                height: min(460px, 76vh);
-                min-height: 420px;
-                margin: 24px auto 85px;
+                position: relative;
+                top: auto;
+                bottom: auto;
+                left: auto;
+                right: auto;
+                transform: none;
+                width: 100%;
+                max-width: 650px;
+                height: min(75vh, 520px);
+                min-height: 380px;
+                margin: 20px auto;
             }
 
-            .wikicontent-front {
-                padding: 20px 15px;
-                border-left-width: 7px;
-            }
-
+            .wikicontent-front,
             .wikicontent-back {
                 padding: 18px 14px;
                 border-left-width: 7px;
+                letter-spacing: 1px;
+            }
+
+            .wikicontent-front {
+                overflow-y: auto;
+            }
+
+            .wikicontent-front h1 {
+                font-size: 15px;
+                font-weight: normal;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                margin-bottom: 20px;
+            }
+
+            .wikicontent-front p {
+                margin-bottom: 20px;
             }
 
             #issinfo {
@@ -314,38 +345,48 @@
                 padding-top: 15px;
             }
 
-            .nasa-download-btn {
-                bottom: 14px;
-                right: 14px;
-            }
-        }
-
-        @media (max-width: 360px) {
-            .wikicontent {
-                min-height: 440px;
+            .flip-hint {
+                font-size: 0.62rem;
+                letter-spacing: 0.5px;
+                margin-top: 12px;
             }
 
-            .wikicontent-front,
             .wikicontent-back {
-                padding-left: 11px;
-                padding-right: 11px;
+                overflow: hidden;
             }
-        }
 
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
+            .wikicontent-back h2 {
+                font-size: 0.9rem;
+                letter-spacing: 1px;
+                padding-bottom: 8px;
+            }
+
+            .eonet-status {
+                font-size: 0.68rem;
+                margin: 8px 0;
+            }
+
+            .eonet-event strong {
+                font-size: 0.82rem;
+            }
+
+            .eonet-event small {
+                font-size: 0.64rem;
+            }
+
+            .eonet-event p {
+                font-size: 0.72rem;
+            }
+
+            .nasa-download-btn {
+                bottom: 15px;
+                right: 15px;
             }
         }
     </style>
 </head>
 
 <body id="bigbang">
-
     <a href="https://maattthhhh.github.io/Pokemon/Pokemon.html">
         <img src="internationalspacestation.jpg" alt="International Space Station" id="bach">
     </a>
@@ -353,9 +394,7 @@
     <div class="wikicontent" id="issCard" role="button" tabindex="0"
          aria-label="ISS information card. Activate to view nearby NASA Earth events."
          aria-pressed="false">
-
         <div class="wikicontent-inner">
-
             <section class="wikicontent-front">
                 <h1>Where is the ISS?</h1>
 
@@ -379,29 +418,23 @@
 
             <section class="wikicontent-back">
                 <h2>EARTH EVENTS / NASA EONET</h2>
-
                 <p id="eonetStatus" class="eonet-status" aria-live="polite">
                     Waiting for ISS coordinates...
                 </p>
-
                 <div id="eonetEvents"></div>
-
                 <p class="flip-hint">CLICK OR TAP TO RETURN TO ISS TELEMETRY ↻</p>
             </section>
-
         </div>
     </div>
 
     <button id="downloadNASA" class="nasa-download-btn" type="button"
             aria-label="Download current NASA satellite image">
-
         <span class="sign">
             <svg viewBox="0 0 24 24" fill="currentColor" height="20" width="20"
                  xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M5 20h14v-2H5v2zm7-18v11l4-4 1.4 1.4L12 18l-5.4-5.6L8 11l4 4V2z"/>
             </svg>
         </span>
-
         <span class="text">Download</span>
     </button>
 
@@ -435,15 +468,13 @@
                 document.getElementById('lat').textContent = latitude.toFixed(5);
                 document.getElementById('lon').textContent = longitude.toFixed(5);
 
-                // Start NASA imagery and EONET lookup using current ISS coordinates.
+                // Start both NASA imagery and EONET lookup using the current ISS coordinates.
                 nasa(latitude, longitude);
                 getEonetEvents(latitude, longitude);
 
                 let weather = 'unknown';
                 let temperature = 'N/A';
-
-                let locationText =
-                    'The International Space Station is currently over an unidentified area.';
+                let locationText = 'The International Space Station is currently over an unidentified area.';
 
                 try {
                     const geoapiurl =
@@ -462,51 +493,39 @@
                     const geoData = await geoResponse.json();
 
                     if (geoData.locality && geoData.locality.includes('GMT')) {
-
                         if (geoData.continent) {
                             locationText =
                                 `The International Space Station is currently near ${geoData.continent}.`;
                         } else {
                             const oceanName =
                                 geoData.localityInfo?.informative?.[0]?.name || 'the open ocean';
-
                             locationText =
                                 `The International Space Station is currently near ${oceanName}.`;
                         }
-
                     } else if (!geoData.locality) {
-
-                        const area =
-                            geoData.countryName || geoData.continent || 'an unidentified area';
-
+                        const area = geoData.countryName || geoData.continent || 'an unidentified area';
                         locationText =
                             `The International Space Station is currently near ${area}.`;
-
                     } else {
-
-                        const country = geoData.countryName
-                            ? `, ${geoData.countryName}`
-                            : '';
-
+                        const country = geoData.countryName ? `, ${geoData.countryName}` : '';
                         locationText =
                             `The International Space Station is currently near ${geoData.locality}${country}.`;
 
                         const condition = await getCondition(geoData.locality);
-
                         weather = condition.description;
                         temperature = condition.temperature;
 
                         document.getElementById('cli').textContent =
                             `Weather condition: ${geoData.locality} is ${temperature} ${weather}`;
                     }
-
                 } catch (error) {
                     console.error('Reverse geocoding failed:', error);
                 }
 
                 document.getElementById('loc').textContent = locationText;
 
-                // Preserve the existing local Flask observation integration.
+                // Keep the existing local Flask observation integration.
+                // This succeeds only when the Flask app is running on this same device.
                 try {
                     const saveResponse = await fetch(
                         'http://127.0.0.1:5000/save_iss_observation',
@@ -531,33 +550,27 @@
                         'ISS observation saved and synchronized:',
                         await saveResponse.json()
                     );
-
                 } catch (error) {
                     console.warn('Local Flask observation was not saved:', error);
                 }
 
             } catch (error) {
                 console.error('Error fetching ISS location data:', error);
-
                 document.getElementById('loc').textContent =
                     'Unable to retrieve the current ISS location. Please refresh the page.';
             }
         }
 
-
         async function nasa(latitude, longitude) {
-
             const nasaurl =
                 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi';
 
             const imageDate = new Date();
             imageDate.setUTCDate(imageDate.getUTCDate() - 2);
-
             const date = imageDate.toISOString().slice(0, 10);
 
             const latSize = 1.0;
             const aspectRatio = 2.25;
-
             const lonSize =
                 latSize * aspectRatio /
                 Math.max(Math.cos(latitude * Math.PI / 180), 0.01);
@@ -579,15 +592,12 @@
             currentNASAImageURL = `${nasaurl}?${params.toString()}`;
             currentNASAImageDate = date;
 
-            document.body.style.backgroundImage =
-                `url("${currentNASAImageURL}")`;
+            document.body.style.backgroundImage = `url("${currentNASAImageURL}")`;
 
             console.log('NASA GIBS Image URL:', currentNASAImageURL);
         }
 
-
         document.getElementById('downloadNASA').addEventListener('click', async function () {
-
             if (!currentNASAImageURL) {
                 alert('The NASA image is not ready yet. Please try again in a moment.');
                 return;
@@ -601,14 +611,12 @@
                 }
 
                 const blob = await response.blob();
-
-                const filename = `nasa_${currentNASAImageDate}.jpg`;
+                const filename = `nasa_${document.getElementById('lat').textContent}_${document.getElementById('lon').textContent}_${currentNASAImageDate}.jpg`;
                 const downloadURL = URL.createObjectURL(blob);
 
                 const link = document.createElement('a');
                 link.href = downloadURL;
                 link.download = filename;
-
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
@@ -621,13 +629,9 @@
             }
         });
 
-
         async function getCondition(city) {
-
             try {
-                const urlc =
-                    `https://wttr.in/${encodeURIComponent(city)}?format=j1`;
-
+                const urlc = `https://wttr.in/${encodeURIComponent(city)}?format=j1`;
                 const response = await fetch(urlc, {
                     signal: AbortSignal.timeout(10000)
                 });
@@ -647,32 +651,22 @@
                     description: current.weatherDesc?.[0]?.value || 'unknown',
                     temperature: `${current.temp_C || 'N/A'}°C`
                 };
-
             } catch (error) {
                 console.warn('Weather lookup failed:', error);
-
-                return {
-                    description: 'unknown',
-                    temperature: 'N/A'
-                };
+                return { description: 'unknown', temperature: 'N/A' };
             }
         }
 
-
         async function getEonetEvents(latitude, longitude) {
-
             const status = document.getElementById('eonetStatus');
             const eventsContainer = document.getElementById('eonetEvents');
 
             eventsContainer.replaceChildren();
-
             status.textContent =
                 'Searching NASA EONET events within 500 km of the ISS ground track...';
 
             try {
-
                 const latitudeDelta = EONET_RADIUS_KM / 111.32;
-
                 const longitudeDelta =
                     EONET_RADIUS_KM /
                     (111.32 * Math.max(
@@ -682,7 +676,6 @@
 
                 const minLatitude = Math.max(-90, latitude - latitudeDelta);
                 const maxLatitude = Math.min(90, latitude + latitudeDelta);
-
                 const minLongitude = longitude - longitudeDelta;
                 const maxLongitude = longitude + longitudeDelta;
 
@@ -690,32 +683,24 @@
                 let boundingBoxes;
 
                 if (minLongitude < -180) {
-
                     boundingBoxes = [
                         [-180, maxLatitude, maxLongitude, minLatitude],
                         [minLongitude + 360, maxLatitude, 180, minLatitude]
                     ];
-
                 } else if (maxLongitude > 180) {
-
                     boundingBoxes = [
                         [minLongitude, maxLatitude, 180, minLatitude],
                         [-180, maxLatitude, maxLongitude - 360, minLatitude]
                     ];
-
                 } else {
-
                     boundingBoxes = [
                         [minLongitude, maxLatitude, maxLongitude, minLatitude]
                     ];
-
                 }
 
                 // NASA EONET API v3: active/open events from the past 30 days.
                 const responses = await Promise.all(
-
                     boundingBoxes.map(async bbox => {
-
                         const params = new URLSearchParams({
                             status: 'open',
                             days: '30',
@@ -737,30 +722,22 @@
                         }
 
                         return response.json();
-
                     })
-
                 );
 
-                // Combine results and prevent duplicate events.
                 const uniqueEvents = new Map();
 
                 responses.forEach(data => {
-
                     (data.features || []).forEach(feature => {
-
                         const properties = feature.properties || {};
                         const id = properties.id || feature.id;
 
                         if (id) {
                             uniqueEvents.set(id, feature);
                         }
-
                     });
-
                 });
 
-                // Calculate the distance from the ISS to each event geometry.
                 const nearbyEvents = [...uniqueEvents.values()]
                     .map(feature => ({
                         feature,
@@ -777,22 +754,16 @@
                     .sort((a, b) => a.distance - b.distance);
 
                 if (nearbyEvents.length === 0) {
-
                     status.textContent =
                         'No active NASA EONET events found within 500 km of the current ISS ground track in the past 30 days.';
-
                     return;
                 }
 
-                // Display the five closest events.
                 const displayedEvents = nearbyEvents.slice(0, 5);
 
                 displayedEvents.forEach(({ feature, distance }) => {
-
                     const properties = feature.properties || {};
-
-                    const title =
-                        properties.title || 'Unnamed natural event';
+                    const title = properties.title || 'Unnamed natural event';
 
                     const categories = (properties.categories || [])
                         .map(category => category.title)
@@ -800,10 +771,7 @@
                         .join(', ') || 'Uncategorized event';
 
                     const sources = properties.sources || [];
-
-                    const sourceName =
-                        sources[0]?.id || 'NASA EONET';
-
+                    const sourceName = sources[0]?.id || 'NASA EONET';
                     const sourceURL =
                         sources[0]?.url ||
                         properties.link ||
@@ -821,11 +789,9 @@
 
                     const heading = document.createElement('strong');
                     heading.textContent = title;
-
                     article.appendChild(heading);
 
                     const details = document.createElement('small');
-
                     const formattedDate =
                         eventDate !== 'Date unavailable' &&
                         !Number.isNaN(Date.parse(eventDate))
@@ -834,73 +800,50 @@
 
                     details.textContent =
                         `${categories} · ${distance.toFixed(1)} km away · ${formattedDate}`;
-
                     article.appendChild(details);
 
                     if (description) {
-
-                        const descriptionElement =
-                            document.createElement('p');
-
+                        const descriptionElement = document.createElement('p');
                         descriptionElement.textContent = description;
-
                         article.appendChild(descriptionElement);
-
                     }
 
                     if (sourceURL) {
-
                         try {
-
                             const parsedURL = new URL(sourceURL);
 
                             if (
                                 parsedURL.protocol === 'https:' ||
                                 parsedURL.protocol === 'http:'
                             ) {
-
                                 const link = document.createElement('a');
-
                                 link.href = parsedURL.href;
                                 link.target = '_blank';
                                 link.rel = 'noopener noreferrer';
                                 link.textContent = `View source: ${sourceName} ↗`;
-
                                 article.appendChild(link);
-
                             }
-
                         } catch (error) {
                             console.warn('Invalid EONET source URL:', sourceURL);
                         }
-
                     }
 
                     eventsContainer.appendChild(article);
-
                 });
 
                 status.textContent =
                     `Showing ${displayedEvents.length} of ${nearbyEvents.length} active events within 500 km of the ISS ground track.`;
 
             } catch (error) {
-
                 console.error('NASA EONET request failed:', error);
-
                 status.textContent =
                     'Unable to retrieve NASA EONET events. Please try again later.';
-
             }
         }
 
-
-        // Calculate distance between two geographic coordinates.
         function haversineDistance(lat1, lon1, lat2, lon2) {
-
             const earthRadius = 6371;
-
             const toRadians = degrees => degrees * Math.PI / 180;
-
             const dLat = toRadians(lat2 - lat1);
             const dLon = toRadians(lon2 - lon1);
 
@@ -912,13 +855,9 @@
 
             return earthRadius * 2 *
                 Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
         }
 
-
-        // Find the shortest distance from the ISS to an event geometry.
         function geometryDistanceKm(latitude, longitude, geometry) {
-
             if (!geometry || !geometry.coordinates) {
                 return Infinity;
             }
@@ -926,18 +865,11 @@
             const coordinates = geometry.coordinates;
 
             function pointInRing(lon, lat, ring) {
-
                 let inside = false;
 
-                for (
-                    let i = 0, j = ring.length - 1;
-                    i < ring.length;
-                    j = i++
-                ) {
-
+                for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
                     const xi = ring[i][0];
                     const yi = ring[i][1];
-
                     const xj = ring[j][0];
                     const yj = ring[j][1];
 
@@ -945,68 +877,49 @@
                         ((yi > lat) !== (yj > lat)) &&
                         (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi);
 
-                    if (intersects) {
-                        inside = !inside;
-                    }
-
+                    if (intersects) inside = !inside;
                 }
 
                 return inside;
-
             }
 
-
             function pointInsideGeometry(lon, lat) {
-
                 if (geometry.type === 'Polygon') {
-
                     const rings = coordinates;
 
                     if (!rings.length || !pointInRing(lon, lat, rings[0])) {
                         return false;
                     }
 
-                    // Exclude polygon holes.
                     return !rings.slice(1).some(ring =>
                         pointInRing(lon, lat, ring)
                     );
-
                 }
 
                 if (geometry.type === 'MultiPolygon') {
-
                     return coordinates.some(polygon => {
-
-                        if (
-                            !polygon.length ||
-                            !pointInRing(lon, lat, polygon[0])
-                        ) {
+                        if (!polygon.length ||
+                            !pointInRing(lon, lat, polygon[0])) {
                             return false;
                         }
 
                         return !polygon.slice(1).some(ring =>
                             pointInRing(lon, lat, ring)
                         );
-
                     });
-
                 }
 
                 return false;
-
             }
-
 
             if (pointInsideGeometry(longitude, latitude)) {
                 return 0;
             }
 
-
-            // Collect individual coordinate pairs.
             const points = [];
+            const lines = [];
 
             function collectPoints(value) {
-
                 if (!Array.isArray(value)) return;
 
                 if (
@@ -1014,23 +927,13 @@
                     typeof value[0] === 'number' &&
                     typeof value[1] === 'number'
                 ) {
-
                     points.push(value);
-
                 } else {
-
                     value.forEach(collectPoints);
-
                 }
-
             }
 
-
-            // Collect lines and polygon boundaries.
-            const lines = [];
-
             function collectLines(value) {
-
                 if (!Array.isArray(value)) return;
 
                 if (
@@ -1038,26 +941,18 @@
                     Array.isArray(value[0]) &&
                     typeof value[0][0] === 'number'
                 ) {
-
                     lines.push(value);
-
                 } else {
-
                     value.forEach(collectLines);
-
                 }
-
             }
-
 
             collectPoints(coordinates);
             collectLines(coordinates);
 
             let minimumDistance = Infinity;
 
-            // Check individual event coordinates.
             points.forEach(point => {
-
                 const distance = haversineDistance(
                     latitude,
                     longitude,
@@ -1065,40 +960,30 @@
                     point[0]
                 );
 
-                minimumDistance = Math.min(
-                    minimumDistance,
-                    distance
-                );
-
+                minimumDistance = Math.min(minimumDistance, distance);
             });
 
-
-            // Check the shortest distance to each line segment.
-            const cosLatitude =
-                Math.max(Math.cos(latitude * Math.PI / 180), 0.000001);
+            const cosLatitude = Math.max(
+                Math.cos(latitude * Math.PI / 180),
+                0.000001
+            );
 
             function normalizeLongitude(lon) {
-
                 let difference = lon - longitude;
 
                 while (difference > 180) difference -= 360;
                 while (difference < -180) difference += 360;
 
                 return longitude + difference;
-
             }
 
-
             lines.forEach(line => {
-
                 for (let i = 0; i < line.length - 1; i++) {
-
                     const first = line[i];
                     const second = line[i + 1];
 
                     const x1 = normalizeLongitude(first[0]) * cosLatitude;
                     const y1 = first[1];
-
                     const x2 = normalizeLongitude(second[0]) * cosLatitude;
                     const y2 = second[1];
 
@@ -1107,25 +992,21 @@
 
                     const dx = x2 - x1;
                     const dy = y2 - y1;
-
                     const lengthSquared = dx * dx + dy * dy;
 
                     let t = 0;
 
                     if (lengthSquared > 0) {
-
                         t = (
                             (targetX - x1) * dx +
                             (targetY - y1) * dy
                         ) / lengthSquared;
 
                         t = Math.max(0, Math.min(1, t));
-
                     }
 
                     const nearestX = x1 + t * dx;
                     const nearestY = y1 + t * dy;
-
                     const nearestLongitude = nearestX / cosLatitude;
 
                     const distance = haversineDistance(
@@ -1135,53 +1016,34 @@
                         nearestLongitude
                     );
 
-                    minimumDistance = Math.min(
-                        minimumDistance,
-                        distance
-                    );
-
+                    minimumDistance = Math.min(minimumDistance, distance);
                 }
-
             });
 
             return minimumDistance;
-
         }
-
 
         // Flip with click, tap, Enter, or Space.
         const issCard = document.getElementById('issCard');
 
         function flipCard() {
-
             const flipped = issCard.classList.toggle('is-flipped');
-
             issCard.setAttribute('aria-pressed', String(flipped));
-
         }
 
         issCard.addEventListener('click', function (event) {
-
             if (event.target.closest('a, button')) return;
-
             flipCard();
-
         });
 
         issCard.addEventListener('keydown', function (event) {
-
             if (event.key === 'Enter' || event.key === ' ') {
-
                 event.preventDefault();
                 flipCard();
-
             }
-
         });
 
-
         getISS();
-
     </script>
 </body>
 </html>
