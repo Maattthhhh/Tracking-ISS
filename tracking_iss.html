@@ -417,7 +417,7 @@
             </section>
 
             <section class="wikicontent-back">
-                <h2>EARTH EVENTS / NASA EONET</h2>
+                <h2>EARTH EVENTS / USGS + GDACS</h2>
                 <p id="eonetStatus" class="eonet-status" aria-live="polite">
                     Waiting for ISS coordinates...
                 </p>
@@ -440,8 +440,9 @@
 
     <script>
         const api_url = 'https://api.wheretheiss.at/v1/satellites/25544';
-        const EONET_API = 'https://eonet.gsfc.nasa.gov/api/v3/events/geojson';
-        const EONET_RADIUS_KM = 500;
+        const USGS_API = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
+        const GDACS_API = 'https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH';
+        const EARTH_EVENT_RADIUS_KM = 500;
 
         let currentNASAImageURL = '';
         let currentNASAImageDate = '';
@@ -467,10 +468,9 @@
 
                 document.getElementById('lat').textContent = latitude.toFixed(5);
                 document.getElementById('lon').textContent = longitude.toFixed(5);
-
-                // Start both NASA imagery and EONET lookup using the current ISS coordinates.
+                // Start NASA imagery and nearby earthquake/disaster lookups.
                 nasa(latitude, longitude);
-                getEonetEvents(latitude, longitude);
+                getNearbyEarthEvents(latitude, longitude);
 
                 let weather = 'unknown';
                 let temperature = 'N/A';
@@ -656,191 +656,269 @@
                 return { description: 'unknown', temperature: 'N/A' };
             }
         }
-
-        async function getEonetEvents(latitude, longitude) {
+                async function getNearbyEarthEvents(latitude, longitude) {
             const status = document.getElementById('eonetStatus');
             const eventsContainer = document.getElementById('eonetEvents');
 
             eventsContainer.replaceChildren();
             status.textContent =
-                'Searching NASA EONET events within 500 km of the ISS ground track...';
+                'Searching USGS earthquakes and GDACS disaster alerts within 500 km...';
+
+            const fromDate = new Date();
+            fromDate.setUTCDate(fromDate.getUTCDate() - 30);
+
+            const dateFrom = fromDate.toISOString().slice(0, 10);
+            const dateTo = new Date().toISOString().slice(0, 10);
+
+            const requests = [];
+
+            // USGS: earthquakes within 500 km during the past 30 days.
+            const usgsParams = new URLSearchParams({
+                format: 'geojson',
+                latitude: latitude,
+                longitude: longitude,
+                maxradiuskm: EARTH_EVENT_RADIUS_KM,
+                starttime: dateFrom,
+                orderby: 'time',
+                limit: '100'
+            });
+
+            requests.push(
+                fetch(`${USGS_API}?${usgsParams.toString()}`, {
+                    headers: { 'Accept': 'application/geo+json, application/json' },
+                    signal: AbortSignal.timeout(15000)
+                }).then(response => {
+                    if (!response.ok) {
+                        throw new Error(`USGS returned HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+            );
+
+            // GDACS: earthquakes, cyclones, floods, volcanoes, wildfires and droughts.
+            const gdacsParams = new URLSearchParams({
+                eventlist: 'EQ;TC;FL;VO;WF;DR',
+                fromdate: dateFrom,
+                todate: dateTo,
+                alertlevel: 'red;orange;green'
+            });
+
+            requests.push(
+                fetch(`${GDACS_API}?${gdacsParams.toString()}`, {
+                    headers: { 'Accept': 'application/geo+json, application/json' },
+                    signal: AbortSignal.timeout(15000)
+                }).then(response => {
+                    if (!response.ok) {
+                        throw new Error(`GDACS returned HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+            );
 
             try {
-                const latitudeDelta = EONET_RADIUS_KM / 111.32;
-                const longitudeDelta =
-                    EONET_RADIUS_KM /
-                    (111.32 * Math.max(
-                        Math.cos(latitude * Math.PI / 180),
-                        0.01
-                    ));
+                // One failed service will not prevent results from the other.
+                const results = await Promise.allSettled(requests);
 
-                const minLatitude = Math.max(-90, latitude - latitudeDelta);
-                const maxLatitude = Math.min(90, latitude + latitudeDelta);
-                const minLongitude = longitude - longitudeDelta;
-                const maxLongitude = longitude + longitudeDelta;
+                const allEvents = [];
+                const sourceErrors = [];
 
-                // Split the search box if it crosses the international date line.
-                let boundingBoxes;
+                // Process USGS results.
+                if (results[0].status === 'fulfilled') {
+                    const features = results[0].value.features || [];
 
-                if (minLongitude < -180) {
-                    boundingBoxes = [
-                        [-180, maxLatitude, maxLongitude, minLatitude],
-                        [minLongitude + 360, maxLatitude, 180, minLatitude]
-                    ];
-                } else if (maxLongitude > 180) {
-                    boundingBoxes = [
-                        [minLongitude, maxLatitude, 180, minLatitude],
-                        [-180, maxLatitude, maxLongitude - 360, minLatitude]
-                    ];
-                } else {
-                    boundingBoxes = [
-                        [minLongitude, maxLatitude, maxLongitude, minLatitude]
-                    ];
-                }
-
-                // NASA EONET API v3: active/open events from the past 30 days.
-                const responses = await Promise.all(
-                    boundingBoxes.map(async bbox => {
-                        const params = new URLSearchParams({
-                            status: 'open',
-                            days: '30',
-                            bbox: bbox.join(',')
-                        });
-
-                        const response = await fetch(
-                            `${EONET_API}?${params.toString()}`,
-                            {
-                                headers: {
-                                    'Accept': 'application/geo+json, application/json'
-                                },
-                                signal: AbortSignal.timeout(15000)
-                            }
-                        );
-
-                        if (!response.ok) {
-                            throw new Error(`NASA EONET returned HTTP ${response.status}`);
-                        }
-
-                        return response.json();
-                    })
-                );
-
-                const uniqueEvents = new Map();
-
-                responses.forEach(data => {
-                    (data.features || []).forEach(feature => {
+                    features.forEach(feature => {
                         const properties = feature.properties || {};
-                        const id = properties.id || feature.id;
-
-                        if (id) {
-                            uniqueEvents.set(id, feature);
-                        }
-                    });
-                });
-
-                const nearbyEvents = [...uniqueEvents.values()]
-                    .map(feature => ({
-                        feature,
-                        distance: geometryDistanceKm(
+                        const distance = geometryDistanceKm(
                             latitude,
                             longitude,
                             feature.geometry
-                        )
-                    }))
-                    .filter(event =>
-                        Number.isFinite(event.distance) &&
-                        event.distance <= EONET_RADIUS_KM
-                    )
+                        );
+
+                        if (
+                            !Number.isFinite(distance) ||
+                            distance > EARTH_EVENT_RADIUS_KM
+                        ) {
+                            return;
+                        }
+
+                        allEvents.push({
+                            title: properties.title || properties.place || 'Earthquake',
+                            category: 'Earthquake',
+                            source: 'USGS',
+                            distance: distance,
+                            date: properties.time
+                                ? new Date(properties.time).toISOString()
+                                : 'Date unavailable',
+                            url: properties.url || 'https://earthquake.usgs.gov/earthquakes/map/',
+                            description: properties.mag !== null &&
+                                properties.mag !== undefined
+                                    ? `Magnitude: ${properties.mag}`
+                                    : ''
+                        });
+                    });
+                } else {
+                    console.error('USGS request failed:', results[0].reason);
+                    sourceErrors.push('USGS');
+                }
+
+                // Process GDACS results.
+                if (results[1].status === 'fulfilled') {
+                    const features = results[1].value.features || [];
+
+                    const eventTypes = {
+                        EQ: 'Earthquake',
+                        TC: 'Tropical cyclone',
+                        FL: 'Flood',
+                        VO: 'Volcano',
+                        WF: 'Wildfire',
+                        DR: 'Drought'
+                    };
+
+                    features.forEach(feature => {
+                        const properties = feature.properties || {};
+                        const distance = geometryDistanceKm(
+                            latitude,
+                            longitude,
+                            feature.geometry
+                        );
+
+                        if (
+                            !Number.isFinite(distance) ||
+                            distance > EARTH_EVENT_RADIUS_KM
+                        ) {
+                            return;
+                        }
+
+                        const eventType =
+                            eventTypes[properties.eventtype] || 'Disaster alert';
+
+                        const country = properties.country
+                            ? ` - ${properties.country}`
+                            : '';
+
+                        const title =
+                            properties.name ||
+                            properties.title ||
+                            properties.eventname ||
+                            `${eventType}${country}`;
+
+                        const eventDate =
+                            properties.fromdate ||
+                            properties.todate ||
+                            properties.datemodified ||
+                            'Date unavailable';
+
+                        allEvents.push({
+                            title: title,
+                            category: `${eventType} · GDACS ${properties.alertlevel || 'alert'}`,
+                            source: 'GDACS',
+                            distance: distance,
+                            date: eventDate,
+                            url: properties.reportUrl ||
+                                properties.detailsUrl ||
+                                'https://www.gdacs.org',
+                            description: properties.severitytext ||
+                                properties.severity ||
+                                ''
+                        });
+                    });
+                } else {
+                    console.error('GDACS request failed:', results[1].reason);
+                    sourceErrors.push('GDACS');
+                }
+
+                // Remove duplicate records and sort by distance from the ISS.
+                const uniqueEvents = new Map();
+
+                allEvents.forEach(event => {
+                    const key =
+                        `${event.source}-${event.title}-${event.date}`;
+
+                    if (!uniqueEvents.has(key)) {
+                        uniqueEvents.set(key, event);
+                    }
+                });
+
+                const nearbyEvents = [...uniqueEvents.values()]
                     .sort((a, b) => a.distance - b.distance);
 
                 if (nearbyEvents.length === 0) {
-                    status.textContent =
-                        'No active NASA EONET events found within 500 km of the current ISS ground track in the past 30 days.';
+                    if (sourceErrors.length === 2) {
+                        status.textContent =
+                            'Both USGS and GDACS are currently unavailable. Please try again later.';
+                    } else {
+                        status.textContent =
+                            `No reported earthquakes or GDACS disaster alerts found within ${EARTH_EVENT_RADIUS_KM} km of the ISS coordinates during the past 30 days.`;
+                    }
                     return;
                 }
 
                 const displayedEvents = nearbyEvents.slice(0, 5);
 
-                displayedEvents.forEach(({ feature, distance }) => {
-                    const properties = feature.properties || {};
-                    const title = properties.title || 'Unnamed natural event';
-
-                    const categories = (properties.categories || [])
-                        .map(category => category.title)
-                        .filter(Boolean)
-                        .join(', ') || 'Uncategorized event';
-
-                    const sources = properties.sources || [];
-                    const sourceName = sources[0]?.id || 'NASA EONET';
-                    const sourceURL =
-                        sources[0]?.url ||
-                        properties.link ||
-                        `https://eonet.gsfc.nasa.gov/api/v3/events/${encodeURIComponent(properties.id || feature.id || '')}`;
-
-                    const eventDate =
-                        properties.date ||
-                        properties.geometryDates?.slice(-1)[0] ||
-                        'Date unavailable';
-
-                    const description = properties.description || '';
-
+                displayedEvents.forEach(event => {
                     const article = document.createElement('article');
                     article.className = 'eonet-event';
 
                     const heading = document.createElement('strong');
-                    heading.textContent = title;
+                    heading.textContent = event.title;
                     article.appendChild(heading);
 
                     const details = document.createElement('small');
+
                     const formattedDate =
-                        eventDate !== 'Date unavailable' &&
-                        !Number.isNaN(Date.parse(eventDate))
-                            ? new Date(eventDate).toLocaleDateString()
-                            : eventDate;
+                        event.date !== 'Date unavailable' &&
+                        !Number.isNaN(Date.parse(event.date))
+                            ? new Date(event.date).toLocaleString()
+                            : event.date;
 
                     details.textContent =
-                        `${categories} · ${distance.toFixed(1)} km away · ${formattedDate}`;
+                        `${event.category} · ${event.distance.toFixed(1)} km away · ${formattedDate} · ${event.source}`;
+
                     article.appendChild(details);
 
-                    if (description) {
-                        const descriptionElement = document.createElement('p');
-                        descriptionElement.textContent = description;
-                        article.appendChild(descriptionElement);
+                    if (event.description) {
+                        const description = document.createElement('p');
+                        description.textContent = event.description;
+                        article.appendChild(description);
                     }
 
-                    if (sourceURL) {
-                        try {
-                            const parsedURL = new URL(sourceURL);
+                    try {
+                        const parsedURL = new URL(event.url);
 
-                            if (
-                                parsedURL.protocol === 'https:' ||
-                                parsedURL.protocol === 'http:'
-                            ) {
-                                const link = document.createElement('a');
-                                link.href = parsedURL.href;
-                                link.target = '_blank';
-                                link.rel = 'noopener noreferrer';
-                                link.textContent = `View source: ${sourceName} ↗`;
-                                article.appendChild(link);
-                            }
-                        } catch (error) {
-                            console.warn('Invalid EONET source URL:', sourceURL);
+                        if (
+                            parsedURL.protocol === 'https:' ||
+                            parsedURL.protocol === 'http:'
+                        ) {
+                            const link = document.createElement('a');
+                            link.href = parsedURL.href;
+                            link.target = '_blank';
+                            link.rel = 'noopener noreferrer';
+                            link.textContent = `View source: ${event.source} ↗`;
+                            article.appendChild(link);
                         }
+                    } catch (error) {
+                        console.warn('Invalid event source URL:', event.url);
                     }
 
                     eventsContainer.appendChild(article);
                 });
 
-                status.textContent =
-                    `Showing ${displayedEvents.length} of ${nearbyEvents.length} active events within 500 km of the ISS ground track.`;
+                let statusMessage =
+                    `Showing ${displayedEvents.length} of ${nearbyEvents.length} reported events within ${EARTH_EVENT_RADIUS_KM} km.`;
+
+                if (sourceErrors.length > 0) {
+                    statusMessage +=
+                        ` Warning: ${sourceErrors.join(' and ')} could not be reached.`;
+                }
+
+                status.textContent = statusMessage;
 
             } catch (error) {
-                console.error('NASA EONET request failed:', error);
+                console.error('Earth events lookup failed:', error);
                 status.textContent =
-                    'Unable to retrieve NASA EONET events. Please try again later.';
+                    'Unable to retrieve nearby earthquake and disaster information. Please try again later.';
             }
         }
-
         function haversineDistance(lat1, lon1, lat2, lon2) {
             const earthRadius = 6371;
             const toRadians = degrees => degrees * Math.PI / 180;
